@@ -1,0 +1,566 @@
+# from fastapi import FastAPI
+# from pydantic import BaseModel
+
+# app = FastAPI()
+# Basic FastAPI application with multiple endpoints demonstrating path parameters, query parameters, and request body handling.
+
+# @app.get("/")
+
+# def home():
+#     return {"message": "Hello, World! Welcome to FastAPI."}
+
+# @app.get("/about")
+
+# def about():
+#     return {"message": "This is the about page."}
+
+# @app.get("/contact/{name}")
+# def contact(name: str):
+#     return {"message": f"Hello, {name}! This is the contact page."}
+
+# # path parameter example
+# @app.get("/items/{item_id}")
+# def get_product(item_id: int):
+#     return {"product_id": item_id}
+
+
+# # optional query parameter example
+# @app.get("/search/")
+# def get_search_results(name: str = None):
+#     return {"message": f"Search results for query: {name}"}
+    
+
+# # default value for query parameter example
+# @app.get("/greet/")
+# def greet(name: str = "Guest"):
+#     return {"message": f"Hello, {name}!"}
+
+
+# #multiple query parameters example
+# @app.get("/filter/")
+# def filter_items(category: str = None, price: float = None):
+#     filters = []
+#     if category:
+#         filters.append(f"Category: {category}")
+#     if price:
+#         filters.append(f"Price: {price}")
+#     if filters:
+#         return {"message": "Filters applied: " + ", ".join(filters)}
+#     else:
+#         return {"message": "No filters applied."}
+    
+# @app.post("/create-user/")
+# def create_user(name: str, email: str):
+#     return {"message": f"User '{name}' with email {email} created successfully."}
+
+# @app.post("/user-submit/")
+# def submit_form(user: dict):
+#     return {
+#         "message": "Form submitted successfully.",
+#         "data" : user
+#     }
+
+# class User(BaseModel):
+#     name: str
+#     age: int
+#     email: str
+# @app.post("/create-user1/")
+# def create_user1(user: User):
+#     return {"message": f"User '{user.name}' with email {user.email} and age {user.age} created successfully."}
+
+#understanding of pydantic models and how to use them in FastAPI for request body validation and data handling.
+
+
+# class User(BaseModel):
+#     name: str
+#     age: int
+#     email: str
+
+# @app.post("/create-user1/")
+# def create_user1(user: User):
+#     return {"message": f"User '{user.name}' with email {user.email} and age {user.age} created successfully."}
+
+
+
+# using multiple pydantic models to represent nested data structures in FastAPI, allowing for more complex request bodies and better data validation.
+# class Address(BaseModel):
+#     street: str
+#     city: str
+#     state: str
+#     zip_code: str
+# class User(BaseModel):
+#     name: str
+#     age: int
+#     email: str
+#     address: Address
+
+# @app.post("/create-user2/")
+# def create_user2(user: User):
+#     return {
+#         "message": f"User '{user.name}' with email {user.email} and age {user.age} created successfully.",
+#         "address": f"{user.address.street}, {user.address.city}, {user.address.state} {user.address.zip_code}"
+#     }
+
+
+# crud operations Todo app example using FastAPI, demonstrating how to create, read, update, and delete items in an in-memory data store.
+# class TodoItem(BaseModel):
+#     id: int
+#     title: str
+#     description: str = None
+#     completed: bool = False
+# todos = []
+# # create a new todo item
+# @app.post("/todos/")
+# def create_todo(todo: TodoItem):
+#     todos.append(todo)
+#     return {"message": "Todo created successfully.", "todo": todo}
+# # get all todos
+# @app.get("/todos/")
+# def get_todos():
+#     return {"todos": todos}
+
+# # get a specific todo by id
+# @app.get("/todos/{todo_id}")
+# def get_todo(todo_id: int):
+#     for todo in todos:
+#         if todo.id == todo_id:
+#             return {"todo": todo}
+#     return {"message": "Todo not found"}
+# # update a todo item
+# @app.put("/todos/{todo_id}")
+# def update_todo(todo_id: int, updated_todo: TodoItem):
+#     for i, todo in enumerate(todos):
+#         if todo.id == todo_id:
+#             todos[i] = updated_todo
+#             return {"message": "Todo updated successfully.", "todo": updated_todo}
+#     return {"message": "Todo not found"}
+# # delete a todo item
+# @app.delete("/todos/{todo_id}") 
+# def delete_todo(todo_id: int):
+#     for i, todo in enumerate(todos):
+#         if todo.id == todo_id:
+#             del todos[i]
+#             return {"message": "Todo deleted successfully."}
+#     return {"message": "Todo not found"}
+
+
+
+# path query and body parameters example with FastAPI, demonstrating how to handle different types of parameters in a single endpoint for more complex request handling.
+# class User(BaseModel):
+#     name: str
+#     age: int
+#     email: str
+# users = []
+# @app.post("/create-user/")
+# def create_user(user: User):
+#     users.append(user)
+#     return {"message": f"User '{user.name}' with email {user.email} created successfully.", "user": user}
+
+# @app.put("/update-user/{user_id}")
+# def update_user(user_id: int, updated_user: User, notify: bool = False):
+#     if user_id < len(users):
+#         users[user_id] = updated_user
+#         return {"message": f"User with ID {user_id} updated successfully.", "user": updated_user}
+#     else:
+#         return {"message": "User not found"}
+
+
+
+# Response validation hide sensitive information and output formatting example with FastAPI, demonstrating how to use Pydantic models to control the structure of the response and exclude sensitive data.
+# class User(BaseModel):
+#     name: str
+#     age: int
+#     email: str
+#     password: str
+# class UserResponse(BaseModel):
+#     name: str
+#     age: int
+#     email: str
+# users = []
+# @app.post("/create-user/")  
+# def create_user(user: User):
+#     users.append(user)
+#     user_response = UserResponse(name=user.name, age=user.age, email=user.email)
+#     return {"message": f"User '{user.name}' created successfully.", "user": user_response}
+
+
+# class User(BaseModel):
+#     name: str
+#     age: int
+#     email: str
+#     password: str
+# class UserResponse(BaseModel):
+#     name: str
+#     age: int
+#     email: str
+# @app.get("/users/", response_model=UserResponse)
+# def get_users():
+#     return {
+#         "name" : "John Doe",
+#         "age" : 30,
+#         "email" : "john.doe@example.com",
+#         "password" : "123456"
+
+#     }
+
+
+
+# HTTP Excetion handling Custom Exception handling Global error handling example with FastAPI, demonstrating how to create custom exceptions and handle them globally to provide consistent error responses across the application.
+# from fastapi import HTTPException, Request
+# from fastapi.responses import JSONResponse
+
+# class ItemNotFoundException(HTTPException):
+#     def __init__(self, item_id: int):
+#         super().__init__(status_code=404, detail=f"Item with ID {item_id} not found.")
+
+# global error handling example
+# @app.exception_handler(ItemNotFoundException)
+# def item_not_found_exception_handler(request: Request, exc: ItemNotFoundException):
+#     return JSONResponse(
+#         status_code=exc.status_code,
+#         content={"message": exc.detail}
+#     )
+
+
+
+# items = {1: "Item 1", 2: "Item 2", 3: "Item 3"}
+# @app.get("/items/{item_id}")
+# def get_item(item_id: int):
+#     if item_id in items:
+#         return {"item_id": item_id, "name": items[item_id]}
+#     else:
+        # http exception handling example
+        # raise HTTPException(status_code=404, detail="item not found")
+        # custom exception handling example
+        #raise ItemNotFoundException(item_id)
+        # global error handling example
+        # raise ItemNotFoundException(item_id)
+
+
+# Dependency injection resueable logic using dependency injection example with FastAPI, demonstrating how to create reusable dependencies for common logic such as authentication, database connections, or other shared functionality across multiple endpoints.
+# from fastapi import Depends,Header,HTTPException
+# def common_logic():
+#     return "This is common logic that can be reused across endpoints."
+# @app.get("/endpoint1/")
+# def endpoint1(data = Depends(common_logic)):
+#     return data
+
+# def current_user():
+#     return {"username": "john_doe", "email": "john.doe@example.com"}
+# @app.get("/user-profile/")
+# def user_profile(user: dict = Depends(current_user)):
+#     return {"message": "User profile retrieved successfully.", "user": user}
+
+# def verify_token(x_token: str = Header(None)):
+#     if x_token != "my-secret-token":
+#         raise HTTPException(status_code=400, detail="Invalid X-Token header")
+#     return {
+#         "message": "Token is valid."
+#     }
+
+# @app.get("/secure-endpoint/")
+# def secure_endpoint(data: dict = Depends(verify_token)):
+#     return data
+
+
+# Middleware example with FastAPI, demonstrating how to create custom middleware to process requests and responses, allowing for tasks such as logging, authentication, or modifying request/response data globally across the application.
+# from fastapi import Request
+# @app.middleware("http")
+# async def log_requests(request: Request, call_next):
+#     print(f"Incoming request: {request.method} {request.url}")
+#     response = await call_next(request)
+#     print(f"Outgoing response: {response.status_code}")
+#     return response
+
+# database integration  setup using sqlite
+# import sqlite3
+# def get_db_connection():
+#     conn = sqlite3.connect('database.db',check_same_thread=False)
+#     cursor = conn.cursor()
+#     cursor.execute('''CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, name TEXT, email TEXT)''')
+#     conn.commit()
+#     return conn
+# get_db_connection()
+#       
+
+# @app.post("/")
+# def create_user():
+#     return {"message": "User created successfully."}
+        # OR
+        # conn = get_db_connection()
+        # cursor = conn.cursor()
+        # cursor.execute("INSERT INTO users (name, email) VALUES (?, ?)", ("John Doe", "john.doe@example.com"))
+        # conn.commit()
+        # user_id = cursor.lastrowid
+        # conn.close()
+        # return {"message": f"User 'John Doe' created successfully with ID {user_id}."} 
+
+
+# database integration with SQLAlchemy example with FastAPI, demonstrating how to set up a database connection, define models, and perform CRUD operations using SQLAlchemy ORM within FastAPI endpoints.
+# from sqlalchemy import create_engine,Column, Integer, String
+# from sqlalchemy.orm import sessionmaker, declarative_base, Session
+# from fastapi import FastAPI,Depends,HTTPException
+
+# app = FastAPI()
+
+# DATABASE_URL = "sqlite:///./test.db"
+# engine = create_engine(DATABASE_URL,connect_args={"check_same_thread": False})
+# SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+# Base = declarative_base()
+
+# class Todo(Base):
+#     __tablename__ = "todos"
+#     id = Column(Integer, primary_key=True, index=True)
+#     title = Column(String, index=True)
+#     description = Column(String, index=True)
+
+# Base.metadata.create_all(bind=engine)
+
+# def get_db():
+#     db = SessionLocal()
+#     try:
+#         yield db
+#     finally:
+#         db.close()
+
+# @app.get("/")
+# def home(db: Session = Depends(get_db)):
+#     return {"message": "Hello, World! Welcome to FastAPI."}
+
+
+# ===========CRUD operations using SQLAlchemy=============
+# from sqlalchemy import create_engine,Column, Integer, String
+# from sqlalchemy.orm import sessionmaker, declarative_base, Session
+# from fastapi import FastAPI,Depends,HTTPException
+
+# app = FastAPI()
+#         # DATABASE_URL
+# DATABASE_URL = "sqlite:///./test.db"
+#         #Engine creation (DB connection)
+# engine = create_engine(DATABASE_URL,connect_args={"check_same_thread": False})
+#         # Session (DB operations key ley)
+# SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+#                 # Base class for models
+# Base = declarative_base()
+#         # Table definition using SQLAlchemy ORM
+# class Todo(Base):
+#     __tablename__ = "todos"
+#     id = Column(Integer, primary_key=True, index=True)
+#     title = Column(String, index=True)
+#     description = Column(String, index=True)
+#         # Table creation in the database
+# Base.metadata.create_all(bind=engine)
+#         # Dependency to get DB session
+# def get_db():
+#     db = SessionLocal()
+#     try:
+#         yield db
+#     finally:
+#         db.close()
+
+#         # Create a new todo item
+# @app.post("/todos/")
+# def create_todo(title: str, description: str, db: Session = Depends(get_db)):
+#     new_todo = Todo(title=title, description=description)
+#     db.add(new_todo)
+#     db.commit()
+#     db.refresh(new_todo)
+#     return {"message": "Todo created successfully.", "todo": new_todo}
+
+#         # Get all todo items
+# @app.get("/todos/")
+# def get_todos(db: Session = Depends(get_db)):
+#     todos = db.query(Todo).all()
+#     return {"todos": todos}
+
+
+#         # Get a specific todo item by ID
+# @app.get("/todos/{todo_id}")
+# def get_todo(todo_id: int, db: Session = Depends(get_db)):
+#     todo = db.query(Todo).filter(Todo.id == todo_id).first()
+#     if not todo:
+#         raise HTTPException(status_code=404, detail="Todo not found")
+#     return {"todo": todo}
+
+
+#         # Update a specific todo item by ID
+# @app.put("/todos/{todo_id}")
+# def update_todo(todo_id: int, title: str, description: str, db: Session = Depends(get_db)):
+#     todo = db.query(Todo).filter(Todo.id == todo_id).first()
+#     if not todo:
+#         raise HTTPException(status_code=404, detail="Todo not found")
+#     todo.title = title
+#     todo.description = description
+#     db.commit()
+#     db.refresh(todo)
+#     return {"message": "Todo updated successfully.", "todo": todo}
+
+#         # Delete a specific todo item by ID
+# @app.delete("/todos/{todo_id}")
+# def delete_todo(todo_id: int, db: Session = Depends(get_db)):
+#     todo = db.query(Todo).filter(Todo.id == todo_id).first()
+#     if not todo:
+#         raise HTTPException(status_code=404, detail="Todo not found")
+#     db.delete(todo)
+#     db.commit()
+#     return {"message": "Todo deleted successfully."}
+
+# =================async await ======================
+# import asyncio
+# import time
+# import asyncio
+# from fastapi import FastAPI
+
+# app = FastAPI()
+
+# # Processing function
+# async def processing():
+#     print("Loading...")
+#     await asyncio.sleep(5)
+
+#     print("Still processing...")
+#     await asyncio.sleep(5)
+
+#     print("Processing completed!")
+#     return "Task Done"
+
+# @app.get("/")
+# async def home():
+#     result = await processing()
+#     return {
+#         "message": "Hello, World! Welcome to FastAPI.",
+#         "result": result
+#         }
+
+# ================= Authentication ====================== #
+ # Create token
+# from fastapi import FastAPI, Depends, HTTPException, status, Header
+# from jose import JWTError, jwt
+# from datetime import datetime, timedelta, timezone
+# app = FastAPI()
+
+# SECRET_KEY = "jsdhfsdkjf@#$#$%&*()_+"
+# ALGORITHM = "HS256"
+# ACCESS_TOKEN_EXPIRE_MINUTES = 30
+
+# def create_access_token(data: dict, expires_delta: timedelta = None):
+#     to_encode = data.copy()
+#     if expires_delta:
+#         expire = datetime.now(timezone.utc) + expires_delta
+#     else:
+#         expire = datetime.now(timezone.utc) + timedelta(minutes=30)
+#     to_encode.update({"exp": expire})
+#     encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+#     return encoded_jwt
+
+# # login api to generate token
+# @app.post("/login/")
+# def login(username: str, password: str):
+#     if username == "suleman" and password == "password":
+#         access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+#         access_token = create_access_token(data={"sub": username}, expires_delta=access_token_expires)
+#         return {"access_token": access_token, "token_type": "bearer"}
+#     else:
+#         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
+    
+# # verify token
+# def verify_token(x_token: str = Header(None)):
+#     try:
+#         payload = jwt.decode(x_token, SECRET_KEY, algorithms=[ALGORITHM])
+#         username: str = payload.get("sub")
+#         if username is None:
+#             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
+#         return {"username": username}
+#     except JWTError:
+#         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
+    
+# # protected endpoint
+# @app.get("/protected/")
+# def protected_route(user: dict = Depends(verify_token)):
+#     return {
+#         "message": "successfully accessed protected route.",
+#         "user": user,
+#         "expires_in": f"{ACCESS_TOKEN_EXPIRE_MINUTES} minutes"
+#     }
+
+# ================= OAuth + jwt Authentication ====================== #
+
+from fastapi import FastAPI, Depends, HTTPException
+from jose import jwt, JWTError
+from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from datetime import datetime, timedelta, timezone
+from passlib.context import CryptContext
+
+app = FastAPI()
+
+#jwt configuration
+
+SECRET_KEY = "jsdhfsdkjf@#$#$%&*()_+"
+ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 30
+
+# password hashing configuration setup
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+#OAuth2 configuration setup
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
+
+#Dummy user DB 
+
+fake_users_db = {
+    "suleman": {
+        "username": "suleman",
+        "hashed_password": pwd_context.hash("password"),
+    }
+}
+
+#Hash Password
+def hash_password(password: str):
+    return pwd_context.hash(password)
+
+#verify Password
+def verify_password(plain_password, hashed_password):
+    return pwd_context.verify(plain_password, hashed_password)
+
+# create access token
+def create_access_token(data: dict, expires_delta: timedelta = None):
+    to_encode = data.copy()
+    if expires_delta:
+        expire = datetime.now(timezone.utc) + expires_delta
+    else:
+        expire = datetime.now(timezone.utc) + timedelta(minutes=30)
+    to_encode.update({"exp": expire})
+    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+    return encoded_jwt
+
+# login api to generate token OAuth Form
+@app.post("/login/")
+def login(form_data: OAuth2PasswordRequestForm = Depends()):
+    user = fake_users_db.get(form_data.username)
+    if not user or not verify_password(form_data.password, user["hashed_password"]):
+        raise HTTPException(status_code=400, detail="Incorrect username or password")
+    
+    access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    access_token = create_access_token(data={"sub": user["username"]}, expires_delta=access_token_expires)
+    return {"access_token": access_token, "token_type": "bearer", "username": user["username"]}
+    
+# verify token
+def verify_token(token: str = Depends(oauth2_scheme)):
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        username: str = payload.get("sub")
+        if username is None:
+            raise HTTPException(status_code=401, detail="Invalid token")
+        return {"username": username}
+    except jwt.JWTError:
+        raise HTTPException(status_code=401, detail="Invalid token")
+    
+    
+# protected endpoint
+@app.get("/protected/")
+def protected_route(user: dict = Depends(verify_token)):
+    return {
+        "message": "successfully accessed protected route.",
+        "user": user,
+        "expires_in": f"{ACCESS_TOKEN_EXPIRE_MINUTES} minutes"
+    }
