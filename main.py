@@ -485,82 +485,122 @@
 
 # ================= OAuth + jwt Authentication ====================== #
 
-from fastapi import FastAPI, Depends, HTTPException
-from jose import jwt, JWTError
-from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
-from datetime import datetime, timedelta, timezone
-from passlib.context import CryptContext
+# from fastapi import FastAPI, Depends, HTTPException
+# from jose import jwt, JWTError
+# from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+# from datetime import datetime, timedelta, timezone
+# from passlib.context import CryptContext
 
-app = FastAPI()
+# app = FastAPI()
 
-#jwt configuration
+# #jwt configuration
 
-SECRET_KEY = "jsdhfsdkjf@#$#$%&*()_+"
-ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 30
+# SECRET_KEY = "jsdhfsdkjf@#$#$%&*()_+"
+# ALGORITHM = "HS256"
+# ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
-# password hashing configuration setup
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+# # password hashing configuration setup
+# pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
-#OAuth2 configuration setup
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
+# #OAuth2 configuration setup
+# oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
 
-#Dummy user DB 
+# #Dummy user DB 
 
-fake_users_db = {
-    "suleman": {
-        "username": "suleman",
-        "hashed_password": pwd_context.hash("password"),
-    }
-}
+# fake_users_db = {
+#     "suleman": {
+#         "username": "suleman",
+#         "hashed_password": pwd_context.hash("password"),
+#     }
+# }
 
-#Hash Password
-def hash_password(password: str):
-    return pwd_context.hash(password)
+# #Hash Password
+# def hash_password(password: str):
+#     return pwd_context.hash(password)
 
-#verify Password
-def verify_password(plain_password, hashed_password):
-    return pwd_context.verify(plain_password, hashed_password)
+# #verify Password
+# def verify_password(plain_password, hashed_password):
+#     return pwd_context.verify(plain_password, hashed_password)
 
-# create access token
-def create_access_token(data: dict, expires_delta: timedelta = None):
-    to_encode = data.copy()
-    if expires_delta:
-        expire = datetime.now(timezone.utc) + expires_delta
-    else:
-        expire = datetime.now(timezone.utc) + timedelta(minutes=30)
-    to_encode.update({"exp": expire})
-    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
-    return encoded_jwt
+# # create access token
+# def create_access_token(data: dict, expires_delta: timedelta = None):
+#     to_encode = data.copy()
+#     if expires_delta:
+#         expire = datetime.now(timezone.utc) + expires_delta
+#     else:
+#         expire = datetime.now(timezone.utc) + timedelta(minutes=30)
+#     to_encode.update({"exp": expire})
+#     encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+#     return encoded_jwt
 
-# login api to generate token OAuth Form
-@app.post("/login/")
-def login(form_data: OAuth2PasswordRequestForm = Depends()):
-    user = fake_users_db.get(form_data.username)
-    if not user or not verify_password(form_data.password, user["hashed_password"]):
-        raise HTTPException(status_code=400, detail="Incorrect username or password")
+# # login api to generate token OAuth Form
+# @app.post("/login/")
+# def login(form_data: OAuth2PasswordRequestForm = Depends()):
+#     user = fake_users_db.get(form_data.username)
+#     if not user or not verify_password(form_data.password, user["hashed_password"]):
+#         raise HTTPException(status_code=400, detail="Incorrect username or password")
     
-    access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-    access_token = create_access_token(data={"sub": user["username"]}, expires_delta=access_token_expires)
-    return {"access_token": access_token, "token_type": "bearer", "username": user["username"]}
+#     access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+#     access_token = create_access_token(data={"sub": user["username"]}, expires_delta=access_token_expires)
+#     return {"access_token": access_token, "token_type": "bearer", "username": user["username"]}
     
-# verify token
-def verify_token(token: str = Depends(oauth2_scheme)):
-    try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        username: str = payload.get("sub")
-        if username is None:
-            raise HTTPException(status_code=401, detail="Invalid token")
-        return {"username": username}
-    except jwt.JWTError:
-        raise HTTPException(status_code=401, detail="Invalid token")
+# # verify token
+# def verify_token(token: str = Depends(oauth2_scheme)):
+#     try:
+#         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+#         username: str = payload.get("sub")
+#         if username is None:
+#             raise HTTPException(status_code=401, detail="Invalid token")
+#         return {"username": username}
+#     except jwt.JWTError:
+#         raise HTTPException(status_code=401, detail="Invalid token")
     
     
-# protected endpoint
-@app.get("/protected/")
-def protected_route(user: dict = Depends(verify_token)):
-    return {
-        "message": "successfully accessed protected route.",
-        "user": user,
-        "expires_in": f"{ACCESS_TOKEN_EXPIRE_MINUTES} minutes"
-    }
+# # protected endpoint
+# @app.get("/protected/")
+# def protected_route(user: dict = Depends(verify_token)):
+#     return {
+#         "message": "successfully accessed protected route.",
+#         "user": user,
+#         "expires_in": f"{ACCESS_TOKEN_EXPIRE_MINUTES} minutes"
+#     }
+
+
+# ================= File Upload ====================== #
+# from fastapi import FastAPI, File, UploadFile, HTTPException,Request
+# from fastapi.staticfiles import StaticFiles
+# import os
+# import shutil
+
+# app = FastAPI()
+
+# #step 1 Ensure the upload directory exists
+# UPLOAD_DIR = "uploads"
+# os.makedirs(UPLOAD_DIR, exist_ok=True)
+
+# #step 2 Static file setup
+# app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="files")
+
+# #step 3 File upload endpoint
+# @app.post("/upload/")
+# async def upload_file(file: UploadFile = File(...)):
+#     file_location = os.path.join(UPLOAD_DIR, file.filename)
+#     if not file.filename:
+#         raise HTTPException(status_code=400, detail="No file uploaded")
+#     with open(file_location, "wb") as buffer:
+#         shutil.copyfileobj(file.file, buffer)
+#     return {"message": "File uploaded successfully", "filename": file.filename}
+
+
+# # step 4 file get endpoint
+# @app.get("/files/{filename}")
+# async def get_file(filename: str, request: Request):
+#     file_location = os.path.join(UPLOAD_DIR, filename)
+#     base_url = str(request.base_url).rstrip("/")
+#     if not os.path.exists(file_location):
+#         raise HTTPException(status_code=404, detail="File not found")
+#     return {"message": "File retrieved successfully", "filename": filename, "file_path": f"{base_url}/{UPLOAD_DIR}/{filename}"}
+
+# @app.get("/")
+# def home():
+#     return {"message": "Hello, World! Welcome to FastAPI."}
