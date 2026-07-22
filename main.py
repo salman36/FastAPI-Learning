@@ -636,29 +636,29 @@
 
 # ================= Environment Variables ====================== #
 
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-# import os
-# from dotenv import load_dotenv 
-from config import Settings
+# from fastapi import FastAPI
+# from fastapi.middleware.cors import CORSMiddleware
+# # import os
+# # from dotenv import load_dotenv 
+# from config import Settings
 
-app = FastAPI()
+# app = FastAPI()
 
-# load_dotenv()
+# # load_dotenv()
 
-# origins = os.getenv("ORIGINS")
-origins = Settings.origins
+# # origins = os.getenv("ORIGINS")
+# origins = Settings.origins
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins= origins,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"]
-)
+# app.add_middleware(
+#     CORSMiddleware,
+#     allow_origins= origins,
+#     allow_credentials=True,
+#     allow_methods=["*"],
+#     allow_headers=["*"]
+# )
 
-@app.get("/")
-def home():
-    return {
-        "message": "CORS Enable API"
-    }
+# @app.get("/")
+# def home():
+#     return {
+#         "message": "CORS Enable API"
+#     }
