@@ -604,3 +604,61 @@
 # @app.get("/")
 # def home():
 #     return {"message": "Hello, World! Welcome to FastAPI."}
+
+
+# ================= CORS ====================== #
+
+# from fastapi import FastAPI
+# from fastapi.middleware.cors import CORSMiddleware
+
+# app = FastAPI()
+
+# # Allowed Origin 
+# origins = [
+#     "http://localhost:8080"
+# ]
+
+# app.add_middleware(
+#     CORSMiddleware,
+#     allow_origins= origins,
+#     allow_credentials=True,
+#     allow_methods=["*"],
+#     allow_headers=["*"]
+# )
+
+# @app.get("/")
+# def home():
+#     return {
+#         "message": "CORS Enable API"
+#     }
+
+
+
+# ================= Environment Variables ====================== #
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+# import os
+# from dotenv import load_dotenv 
+from config import Settings
+
+app = FastAPI()
+
+# load_dotenv()
+
+# origins = os.getenv("ORIGINS")
+origins = Settings.origins
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins= origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"]
+)
+
+@app.get("/")
+def home():
+    return {
+        "message": "CORS Enable API"
+    }
