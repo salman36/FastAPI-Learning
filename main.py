@@ -662,3 +662,66 @@
 #     return {
 #         "message": "CORS Enable API"
 #     }
+
+
+# ================= Testing apis using pytest + Fast api ====================== #
+# from fastapi import FastAPI
+
+
+# app = FastAPI()
+
+# @app.get("/")
+# def home():
+#     return {"message": "Hello, World! Welcome to FastAPI."}
+
+# @app.get("/add")
+# def add(a: int, b: int):
+#         return {"result": a + b}
+
+# ================ Third Party API Integration + Requests Library ================ #
+# from fastapi import FastAPI
+# import requests
+
+# app = FastAPI()
+
+# # get all data
+# @app.get("/posts")
+# def get_external_posts():
+#     url = "https://jsonplaceholder.typicode.com/posts"
+#     response = requests.get(url)
+#     posts = response.json()
+#     return {"posts": posts}
+
+# # get sing data
+# @app.get("/posts/{post_id}")
+# def get_external_post(post_id: int):
+#     url = f"https://jsonplaceholder.typicode.com/posts/{post_id}"
+#     response = requests.get(url)
+#     if response.status_code == 200:
+#         post = response.json()
+#         return {"post": post}
+#     else:
+#         return {"message": "Post not found"}
+
+
+
+# ================ Web Crawling + Requests + BeautifulSoup ================ #
+# from fastapi import FastAPI
+# import requests
+# from bs4 import BeautifulSoup
+
+# app = FastAPI()
+
+# @app.get("/news")
+# def get_news():
+#     url = "https://edition.cnn.com/"
+#     response = requests.get(url)
+#     soup = BeautifulSoup(response.text, "html.parser")
+#     title = []
+#     for item in soup.find_all("li", class_="container_lead-plus-headlines__selected"):
+#         title.append(item.text)
+#         return {
+#             "news" : title[:5]
+#         }
+# #     title = soup.title.string if soup.title else "No title found"
+# #     return {"title": title}
