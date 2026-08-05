@@ -725,3 +725,55 @@
 #         }
 # #     title = soup.title.string if soup.title else "No title found"
 # #     return {"title": title}
+
+
+# ================ Pagination ================ #
+# from fastapi import FastAPI
+# import requests
+# from bs4 import BeautifulSoup
+
+# app = FastAPI()
+
+# @app.get("/news")
+# def get_news(page: int = 1 , limit: int = 10):
+#     url = "https://www.express.pk/khas-khabrain"
+    
+#     headers = {
+#         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+#         "Accept-Language": "en-US,en;q=0.9,ur;q=0.8",
+#     }
+
+#     try:
+#         response = requests.get(url, headers=headers, timeout=30)
+#         soup = BeautifulSoup(response.text, "html.parser")
+        
+#         titles = []
+        
+#         # CSS Selector سے تمام h3 ٹیگز نکالیں جو related-content-lists کے اندر ہیں
+#         headlines = soup.select("ul.related-content-lists h3")
+        
+#         for h3 in headlines:
+#             text = h3.get_text(strip=True)
+#             if text and text not in titles:
+#                 titles.append(text)
+                
+#         # اگر فہرست اب بھی خالی ہے تو عام h3 یا h2 تلاش کریں (Fallback)
+#         if not titles:
+#             for h in soup.find_all(["h2", "h3"]):
+#                 text = h.get_text(strip=True)
+#                 if text and len(text) > 15:  # محض سرخیاں نکالنے کے لیے
+#                     titles.append(text)
+
+#         # Pagination logic
+#         start_index = (page - 1) * limit   # 1-1 * 10 = 0
+#         end_index = start_index + limit    # 0+ 10 = 10
+#         data = titles[start_index:end_index]
+
+#         return {
+#             "status": "success",
+#             "total_found": len(titles),
+#             "news": data
+#         }
+
+#     except Exception as e:
+#         return {"status": "error", "message": str(e)}
