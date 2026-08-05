@@ -777,3 +777,97 @@
 
 #     except Exception as e:
 #         return {"status": "error", "message": str(e)}
+
+
+
+# ================ Caching Explained  ================ #
+# from fastapi import FastAPI, Query
+# import requests
+# from bs4 import BeautifulSoup
+# import time
+
+# app = FastAPI()
+
+# # Global cache variables
+# cache_data = []
+# last_fetch = 0  # اسپیلنگ درست کر دی گئی ہے (last_ftech -> last_fetch)
+# CACHE_DURATION = 60  # کیچ کا دورانیہ (سیکنڈز میں)
+
+# @app.get("/news")
+# def get_news(
+#     page: int = Query(default=1, ge=1, description="Page number"),
+#     limit: int = Query(default=5, ge=1, le=20, description="Items per page")
+# ):
+
+#     start_time = time.time()
+
+#     global cache_data, last_fetch
+    
+#     current_time = time.time()
+    
+#     # 1. اگر کیچ کا وقت (60 سیکنڈ) گزر چکا ہے یا کیچ خالی ہے تو نیا ڈیٹا سکریپ کریں
+#     if current_time - last_fetch > CACHE_DURATION or not cache_data:
+#         print("Scraping fresh news from express.pk...")
+#         url = "https://www.express.pk/khas-khabrain"
+        
+#         headers = {
+#             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+#             "Accept-Language": "en-US,en;q=0.9,ur;q=0.8",
+#         }
+
+#         try:
+#             response = requests.get(url, headers=headers, timeout=15)
+#             soup = BeautifulSoup(response.text, "html.parser")
+            
+#             titles = []
+            
+#             # CSS Selector سے تمام h3 ٹیگز نکالیں
+#             headlines = soup.select("ul.related-content-lists h3")
+            
+#             for h3 in headlines:
+#                 text = h3.get_text(strip=True)
+#                 if text and text not in titles:
+#                     titles.append(text)
+                    
+#             # Fallback: اگر پہلی لسٹ خالی ہے تو عمومی سرخیاں نکالیں
+#             if not titles:
+#                 for h in soup.find_all(["h2", "h3"]):
+#                     text = h.get_text(strip=True)
+#                     if text and len(text) > 15 and text not in titles:
+#                         titles.append(text)
+
+#             # اگر ڈیٹا کامیابی سے مل جائے تو کیچ اپڈیٹ کریں
+#             if titles:
+#                 cache_data = titles
+#                 last_fetch = current_time
+
+#         except Exception as e:
+#             # اگر سکریپنگ میں ایرر آئے اور پرانا کیچ موجود ہو تو وہی کیچ استعمال کریں
+#             if not cache_data:
+#                 return {"status": "error", "message": str(e)}
+
+#     else:
+#         print("Serving news from Cache...")
+
+#     # 2. Pagination Logic (کیچ کیے گئے ڈیٹا پر پاجینیشن کا اطلاق)
+#     start_index = (page - 1) * limit
+#     end_index = start_index + limit
+#     paginated_news = cache_data[start_index:end_index]
+
+#     # total time caluction
+#     end_time = time.time()
+#     time_taken_seconds = round(end_time - start_time, 4)
+#     time_taken_ms = round((end_time - start_time) * 1000, 2)
+
+#     return {
+#         "status": "success",
+#         "cached": (current_time - last_fetch <= CACHE_DURATION),
+#         "current_page": page,
+#         "limit": limit,
+#         "total_news_found": len(cache_data),
+#         "news": paginated_news,
+#         "time_taken": {
+#             "seconds": time_taken_seconds,
+#             "milliseconds": time_taken_ms
+#         }
+#     }
