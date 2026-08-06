@@ -871,3 +871,35 @@
 #             "milliseconds": time_taken_ms
 #         }
 #     }
+
+
+
+# ================ Rate Limiting using slow api library ================ #
+# from fastapi import FastAPI, Request
+# from slowapi import Limiter
+# from slowapi.util import get_remote_address
+# from slowapi.errors import RateLimitExceeded
+# from fastapi.responses import JSONResponse
+
+# app = FastAPI()
+
+
+# # limiter setup
+# limiter = Limiter(key_func=get_remote_address)
+# app.state.limiter = limiter
+
+# # Error handler for rate limit exceeded
+# @app.exception_handler(RateLimitExceeded)
+# def rate_limit_exceeded_handler(request: Request, exc: RateLimitExceeded):
+#     return JSONResponse(
+#         status_code=429,
+#         content={"message": "Too Many Requests."}
+#     )
+
+# # Rate limited endpoint
+# @app.get("/data")
+# @limiter.limit("5/minute")  # Limit to 5 requests per minute
+# def get_data(request: Request):
+#     return {"message": "success."}
+
+

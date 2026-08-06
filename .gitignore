@@ -24,3 +24,7 @@ TestResults.xml
 
 #pytest cache file
 .pytest_cache/
+
+# add these to the .gitignore file if you are using a virtual environment, dotenv or want to ignore python cache files
+# venv .env __pycache__  
+# https://render.com/ for deployment purposes, you may want to ignore the following files
