@@ -903,3 +903,68 @@
 #     return {"message": "success."}
 
 
+# working with posgresql database
+from fastapi import FastAPI, Depends, HTTPException
+from sqlalchemy.orm import Session
+from database import SessionLocal, Base, engine
+import models,schemas
+
+models.Base.metadata.create_all(bind=engine)
+
+app = FastAPI()
+
+# Dependency
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+# create blog
+@app.post("/create-blog/", response_model=schemas.BlogResponse)
+def create_blog(blog: schemas.BlogCreate, db: Session = Depends(get_db)):
+    new_blog = models.Blog(title=blog.title, body=blog.body, user_id=blog.user_id)
+    db.add(new_blog)
+    db.commit()
+    db.refresh(new_blog)
+    return {"message": "Blog created successfully.", "blog": new_blog}
+
+# Get all blogs
+@app.get("/blogs/", response_model=list[schemas.BlogResponse])
+def get_blogs(db: Session = Depends(get_db)):
+    blogs = db.query(models.Blog).all()
+    return {"blogs": blogs}
+
+# read one blog
+@app.get("/blogs/{blog_id}", response_model=schemas.BlogResponse)
+def get_blog(blog_id: int, db: Session = Depends(get_db)):
+    blog = db.query(models.Blog).filter(models.Blog.id == blog_id).first()
+    if not blog:
+        raise HTTPException(status_code=404, detail="Blog not found")
+    return {"blog": blog}
+
+# update blog
+@app.put("/blogs/{blog_id}", response_model=schemas.BlogResponse)
+def update_blog(blog_id: int, title: str = None, body: str = None, user_id: int = None, db: Session = Depends(get_db)):
+    blog = db.query(models.Blog).filter(models.Blog.id == blog_id).first()
+    if not blog:
+        raise HTTPException(status_code=404, detail="Blog not found")
+    if title:
+        blog.title = title
+    if body:
+        blog.body = body
+    if user_id:
+        blog.user_id = user_id
+    db.commit()
+    db.refresh(blog)
+    return {"message": "Blog updated successfully.", "blog": blog}
+
+# delete blog
+@app.delete("/blogs/{blog_id}")
+def delete_blog(blog_id: int, db: Session = Depends(lambda: SessionLocal())):
+    blog = db.query(models.Blog).filter(models.Blog.id == blog_id).first()
+    if not blog:
+        raise HTTPException(status_code=404, detail="Blog not found")
+    db.delete(blog)
+    db.commit()
+    return {"message": "Blog deleted successfully."}
