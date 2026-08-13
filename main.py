@@ -908,6 +908,7 @@ from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
 from database import SessionLocal, Base, engine
 import models,schemas
+from  auth import create_token, verify_token
 
 models.Base.metadata.create_all(bind=engine)
 
@@ -920,20 +921,34 @@ def get_db():
         yield db
     finally:
         db.close()
-# create blog
+# login api to generate token
+@app.post("/login/")
+# def login(username: str, password: str, db: Session = Depends(get_db)):
+#     user = db.query(models.User).filter(models.User.username == username).first()
+#     if not user or user.password != password:
+#         raise HTTPException(status_code=400, detail="Incorrect username or password")
+#     access_token = create_access_token(data={"user_id": user.id})
+#     return {"access_token": access_token, "token_type": "bearer"}
+def login():
+    return {
+        "access_token" : create_token({"user":"admin"}),
+        "token_type" : "bearer",
+    }
+
+# create blog (protected route) 
 @app.post("/create-blog/", response_model=schemas.BlogResponse)
-def create_blog(blog: schemas.BlogCreate, db: Session = Depends(get_db)):
+def create_blog(blog: schemas.BlogCreate, db: Session = Depends(get_db), user = Depends(verify_token)):
     new_blog = models.Blog(title=blog.title, body=blog.body, user_id=blog.user_id)
     db.add(new_blog)
     db.commit()
     db.refresh(new_blog)
-    return {"message": "Blog created successfully.", "blog": new_blog}
+    return new_blog
 
 # Get all blogs
-@app.get("/blogs/", response_model=list[schemas.BlogResponse])
+@app.get("/blogs/", response_model=list[schemas.BlogResponse], dependencies=[Depends(verify_token)])
 def get_blogs(db: Session = Depends(get_db)):
     blogs = db.query(models.Blog).all()
-    return {"blogs": blogs}
+    return blogs
 
 # read one blog
 @app.get("/blogs/{blog_id}", response_model=schemas.BlogResponse)
@@ -941,7 +956,7 @@ def get_blog(blog_id: int, db: Session = Depends(get_db)):
     blog = db.query(models.Blog).filter(models.Blog.id == blog_id).first()
     if not blog:
         raise HTTPException(status_code=404, detail="Blog not found")
-    return {"blog": blog}
+    return blog
 
 # update blog
 @app.put("/blogs/{blog_id}", response_model=schemas.BlogResponse)
@@ -957,7 +972,7 @@ def update_blog(blog_id: int, title: str = None, body: str = None, user_id: int 
         blog.user_id = user_id
     db.commit()
     db.refresh(blog)
-    return {"message": "Blog updated successfully.", "blog": blog}
+    return blog
 
 # delete blog
 @app.delete("/blogs/{blog_id}")
