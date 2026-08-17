@@ -904,7 +904,7 @@
 
 
 # working with posgresql database
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from database import SessionLocal, Base, engine
 import models,schemas
@@ -944,11 +944,23 @@ def create_blog(blog: schemas.BlogCreate, db: Session = Depends(get_db), user = 
     db.refresh(new_blog)
     return new_blog
 
-# Get all blogs
-@app.get("/blogs/", response_model=list[schemas.BlogResponse], dependencies=[Depends(verify_token)])
-def get_blogs(db: Session = Depends(get_db)):
-    blogs = db.query(models.Blog).all()
-    return blogs
+# Get all blogs (paginated)
+@app.get("/blogs/", response_model=schemas.BlogsPage, dependencies=[Depends(verify_token)])
+def get_blogs(page: int = 1, limit: int = 2, search: str = Query(default=""), db: Session = Depends(get_db)):
+    query = db.query(models.Blog)
+    if search:
+        query = query.filter(models.Blog.title.ilike(f"%{search}%"))
+    # compute totals and page slice (keeping your original logic)
+    total_count = query.count()
+    start = (page - 1) * limit
+    blogs = query.offset(start).limit(limit).all()
+
+    return {
+        "blogs": blogs,
+        "total_count": total_count,
+        "page": page,
+        "limit": limit
+    }
 
 # read one blog
 @app.get("/blogs/{blog_id}", response_model=schemas.BlogResponse)
